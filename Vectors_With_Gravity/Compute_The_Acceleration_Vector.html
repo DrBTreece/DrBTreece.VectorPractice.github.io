@@ -1,0 +1,213 @@
+<html>
+<title>Infinite Vector Practice</title>
+<head>
+</head>
+<style>
+    .flex-container {
+      /* We first create a flex layout context */
+      display: flex;
+      
+      /* Then we define the flow direction
+         and if we allow the items to wrap
+       * Remember this is the same as:
+       * flex-direction: row;
+       * flex-wrap: wrap;
+       */
+      flex-flow: row wrap;
+      
+      /* Then we define how is distributed the remaining space */
+      /*justify-content: space-around;*/
+      
+      padding: 0;
+      margin: 0;
+      list-style: none;
+    }
+    .slidecontainer {
+      width: 30%; /* Width of the outside container */
+      flex: 1 auto;
+    }
+    .slidecontainer2 {
+        width: 10%; /* Width of the outside container */
+        flex: 1 auto;
+      }
+    .bottom-one {
+       margin-bottom: 1cm;
+    }
+</style>
+<body>
+<canvas id="Canvas1" width="900" height="550"></canvas>
+<p>&#x00A0;</p>
+<div>
+  <button onclick="New()" id="New">New Problem</button>
+</div>
+<br>
+<div>
+Acceleration Vector:&#x00A0;
+<input
+  type="text"
+  id="ax"
+  name="ax"
+  placeholder="numeric only"
+  minlength="4"
+  maxlength="8"
+  size="12" /> &#x00EE; + 
+  <input
+  type="text"
+  id="ay"
+  name="ay"
+  placeholder="numeric only"
+  minlength="4"
+  maxlength="8"
+  size="12" /> &#x0135; &#x00A0;&#x00A0;m/s&#x00B2;
+</div>
+<br>
+<div>
+  <button onclick="Check()" id="Check">Check Answer</button>
+</div>
+<br>
+<div>
+  <label id="Answer"></label>
+</div>
+<br>
+<div>
+  <label id="Feedback"></label>
+</div>
+<script type="text/javascript" src="initialize.js"></script>
+<script type="text/javascript" src="draw_commands.js"></script>
+<script>
+
+
+function update_screen() {    
+  ctx.clearRect(0,0, WIDTH,HEIGHT);
+
+  draw_Axes();
+  draw_Planet(PX, PY);
+  draw_Meteor(MX, MY);
+}
+
+function New() {
+  mass = Math.random()*15+5;
+  r = Math.random()*9+4.5;
+  theta = Math.random()*2*Math.PI;
+
+  let R=0;
+  if (r<4) {R=r;} else {R = 4;}
+  
+  if ((0 <= theta)&&(theta < 0.5*Math.PI)) {
+    PX = Math.random()*(7 - R*Math.cos(theta)) - 3.5;
+    PY = Math.random()*(4 - R*Math.sin(theta)) - 2;
+  } else if ((0.5*Math.PI <= theta)&&(theta < 1.0*Math.PI)) {
+    PX = 3.5 - Math.random()*(7 + R*Math.cos(theta));
+    PY = Math.random()*(4 - R*Math.sin(theta)) - 2;
+  } else if ((1.0*Math.PI <= theta)&&(theta < 1.5*Math.PI)) {
+    PX = 3.5 - Math.random()*(7 + R*Math.cos(theta));
+    PY = 2 - Math.random()*(4 + R*Math.sin(theta));
+  } else {
+    PX = Math.random()*(7 - R*Math.cos(theta)) - 3.5;
+    PY = 2 - Math.random()*(4 + R*Math.sin(theta));
+  }
+
+  MX = PX + R*Math.cos(theta);
+  MY = PY + R*Math.sin(theta);
+
+  xp = (r/R)*PX;
+  yp = (r/R)*PY;
+  xm = (r/R)*MX;
+  ym = (r/R)*MY;
+
+  ax = -10*Math.cos(theta)*6.67*mass/(r*r);
+  ay = -10*Math.sin(theta)*6.67*mass/(r*r);
+
+  update_screen();
+  Answer.innerHTML="";
+  Feedback.innerHTML="";
+}
+New();
+
+function Check() {
+  let Xerror = (parseFloat(GuessX.value) - ax);
+  let Yerror = (parseFloat(GuessY.value) - ay);
+  let PercentError = Math.sqrt( (Xerror**2 + Yerror**2) / (ax**2 + ay**2) );
+  if (PercentError < 0.05) {
+    Answer.innerHTML= ax.toFixed(3) + ' \u00EE + ' + ay.toFixed(3) + ' \u0135';
+    Feedback.innerHTML= 'Yes! Try another?';
+  } else {
+    Answer.innerHTML= ax.toFixed(3) + ' \u00EE + ' + ay.toFixed(3) + ' \u0135';
+    Feedback.innerHTML= 'Hmmm. Maybe try a new problem.';
+  }
+}
+
+/*let lastTime = null;
+function frame(time) {
+  if (lastTime != null) {
+    updateAnimation(Math.min(100, time - lastTime) / 1000);
+  }
+  lastTime = time;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+
+function updateAnimation(step) {
+  //check_Observer();
+  update_screen();
+  if (boolRunning) {
+    t += dt;
+  };
+}*/
+
+
+ 
+ /*
+
+  function compute_Positions() {
+    // For any object moving linearly: $$ x = x_0 + ut$$
+    // A boosted frame (v) will produce a position function: $$ x' = \frac{c^2}{c^2 - uv} \left( \frac{x_0}{\gamma} + (u - v)t' \right)$$
+    // The prefactor is computed ahead of time: Boost_Prefactor = $$ \frac{c^2}{c^2 - uv} $$
+    for (let i=0; i<X.length; i++) {
+      X[i] = Boost_Prefactor[i]*(  (X0[i]/gamma)   +  velocity_scaling*(U[i] - V_O)*t )     + WIDTH/2;
+    }
+  }
+
+  function update_screen() {
+      Time_Label.innerHTML = t.toFixed(1) + " y";
+      
+      ctx.clearRect(0,0, WIDTH,HEIGHT);
+      compute_Positions();
+      draw_Axes();
+      draw_Earth();
+      draw_Obs();
+      draw_Stars_A();
+      draw_Stars_B();
+      if (boolLabels){ draw_position_labels(); }
+  }
+
+
+
+
+
+
+
+  let lastTime = null;
+  function frame(time) {
+    if (lastTime != null) {
+      updateAnimation(Math.min(100, time - lastTime) / 1000);
+    }
+    lastTime = time;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+
+  function updateAnimation(step) {
+    //check_Observer();
+    update_screen();
+    if (boolRunning) {
+      t += dt;
+    };
+  }
+  */
+
+</script>
+</body>
+</html>
